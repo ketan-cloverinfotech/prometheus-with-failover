@@ -1,0 +1,17 @@
+poll_interval_sec: 5
+down_threshold: 3
+up_threshold: 2
+
+prometheus:
+  prom-1:
+    health_url: "http://10.0.1.37:9090/-/healthy"
+    owns:
+      - target-1
+  prom-2:
+    health_url: "http://10.0.1.68:9090/-/healthy"     # <-- updated prometheus-2 IP
+    owns:
+      - target-2
+
+targets:
+  target-1: "10.0.1.49:9100"                          # this VM's node_exporter
+  target-2: "10.0.1.198:9100"                         # Thanos VM acting as target-2

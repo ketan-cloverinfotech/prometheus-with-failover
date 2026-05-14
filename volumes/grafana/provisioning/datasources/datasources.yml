@@ -1,0 +1,16 @@
+# Provisioned datasources — applied on Grafana startup
+apiVersion: 1
+
+datasources:
+  - name: prometheus-1
+    type: prometheus
+    access: proxy
+    url: http://10.0.1.37:9090
+    isDefault: true
+    editable: true
+
+  - name: prometheus-2
+    type: prometheus
+    access: proxy
+    url: http://10.0.1.68:9090
+    editable: true

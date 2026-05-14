@@ -1,0 +1,42 @@
+services:
+  # ---------- Python discovery service ----------
+  discovery:
+    build: .
+    container_name: discovery
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # :z label needed because Oracle Linux has SELinux enforcing by default
+      - ./volumes/config:/etc/discovery:ro,z
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ---------- Grafana ----------
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Change this on first login; bake it in env only for first boot
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      # Disable anon access just to be safe
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    volumes:
+      # Named volume for Grafana's DB / dashboards — survives container rebuilds
+      - grafana-data:/var/lib/grafana
+      # Auto-provision Prometheus datasource on first boot
+      - ./volumes/grafana/provisioning:/etc/grafana/provisioning:ro,z
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  grafana-data:

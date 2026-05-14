@@ -1,0 +1,36 @@
+services:
+  discovery:
+    build: .
+    container_name: discovery
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # :z label = SELinux relabel; needed on Oracle Linux
+      - ./volumes/config:/etc/discovery:ro,z
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./volumes/grafana/provisioning:/etc/grafana/provisioning:ro,z
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  grafana-data:
